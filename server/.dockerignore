@@ -1,0 +1,10 @@
+# Exclude local dependencies; Docker installs fresh Linux-compatible modules via npm ci
+node_modules
+
+# Never bake environment secrets into the Docker image (passed at runtime via env_file)
+.env
+.env.*
+
+# Exclude local log files and git metadata
+*.log
+.git

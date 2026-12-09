@@ -90,6 +90,40 @@ npm run server
 npm run dev
 ```
 
+## 🐳 Run with Docker
+
+Run both the frontend and backend locally in containers without affecting your Vercel deployment.
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+### 1. Set Up Environment Files
+1. Ensure `server/.env` exists with your backend environment variables (copy from `server/.env.example` if needed).
+2. Copy the root `.env.example` to `.env` in the project root and set your Clerk publishable key:
+   ```bash
+   cp .env.example .env
+   ```
+   *(On Windows PowerShell: `Copy-Item .env.example .env`)*
+
+### 2. Build and Start Containers
+```bash
+docker compose up --build
+```
+*(Or add `-d` to run in the background: `docker compose up --build -d`.)*
+
+- **Frontend:** http://localhost:5173
+- **Backend:** http://localhost:3000 (health check: http://localhost:3000/api/health)
+
+> **Note:** Vite embeds `VITE_*` environment variables into the static JavaScript bundle at build time. If you change `VITE_CLERK_PUBLISHABLE_KEY` in `.env` or any build args in `docker-compose.yml`, rebuild the client image for the changes to take effect:
+> ```bash
+> docker compose up --build client
+> ```
+
+### 3. Stop Containers
+```bash
+docker compose down
+```
+
 ## 📖 API Documentation (Highlights)
 
 - `GET /api/room` - Publicly available rooms for approved hotels.

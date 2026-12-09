@@ -1,0 +1,42 @@
+services:
+  server:
+    # Build the Express API image from ./server/Dockerfile
+    build: ./server
+    # Inject runtime secrets (MongoDB, Clerk, Cloudinary, Stripe, SMTP) from server/.env without baking them into the image
+    env_file:
+      - ./server/.env
+    # Override container runtime URL and port so local CORS and port binding match Docker setup
+    environment:
+      FRONTEND_URL: http://localhost:5173
+      PORT: 3000
+    # Map host port 3000 to container port 3000
+    ports:
+      - "3000:3000"
+    # Periodically probe /api/health using Node 22's built-in fetch so Docker knows when the API is ready
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    # Restart automatically on crashes unless explicitly stopped with docker compose down
+    restart: unless-stopped
+
+  client:
+    # Build the multi-stage React + Nginx image from ./client/Dockerfile
+    build:
+      context: ./client
+      # Vite inlines VITE_* values into static JS during build time, so pass them as build args
+      args:
+        VITE_BACKEND_URL: http://localhost:3000
+        # Read from root .env (or shell environment) so secrets stay out of docker-compose.yml
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY}
+        # Double $$ escapes the dollar sign so Docker Compose passes a literal "$" instead of treating it as a variable
+        VITE_CURRENCY: "$$"
+    # Map host port 5173 to Nginx port 80 inside the container
+    ports:
+      - "5173:80"
+    # Wait until the backend passes its /api/health check before starting the frontend container
+    depends_on:
+      server:
+        condition: service_healthy
