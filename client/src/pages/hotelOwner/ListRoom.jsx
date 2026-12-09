@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Title from '../../components/Title'
 import { useAppContext } from '../../context/AppContext'
 import { toast } from 'react-hot-toast'
@@ -9,7 +9,7 @@ const ListRoom = () => {
     const { axios, getToken, user, currency } = useAppContext()
 
     // Fetch Rooms of the Hotel Owner
-    const fetchRooms = async () => {
+    const fetchRooms = useCallback(async () => {
         try {
             const token = await getToken()
             if (!token) return
@@ -26,7 +26,7 @@ const ListRoom = () => {
         } catch (error) {
             toast.error(error.message)
         }
-    }
+    }, [axios, getToken])
 
     // Toggle Availability of the Room
     const toggleAvailability = async (roomId) => {
@@ -53,7 +53,7 @@ const ListRoom = () => {
         if (user) {
             fetchRooms()
         }
-    }, [user])
+    }, [fetchRooms, user])
     
     return (
         <div>

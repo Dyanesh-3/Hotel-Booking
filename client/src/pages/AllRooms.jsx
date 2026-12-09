@@ -1,16 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { assets, facilityIcons } from '../assets/assets'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useAppContext } from '../context/AppContext'
-
-const CheckBox = ({label, selected = false, onChange = ()=>{}})=>{
-    return(
-        <label className="flex gap-3 items-center cursor-pointer mt-2 text-sm">
-            <input type="checkbox" checked={selected} onChange={(e)=>onChange(e.target.checked,label)}/>
-            <span className='font-light select-none'>{label}</span>
-        </label>
-    )
-}
 
 const RadioButton = ({label, selected = false, onChange = ()=>{ }})=>{
     return(
@@ -30,13 +21,6 @@ const AllRooms = () => {
     // Data State
     const [rooms, setRooms] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
-
-    const roomTypes = [
-        "Single Bed",
-        "Double Bed",
-        "Luxury Room",
-        "Family Suite",
-    ];
 
     const sortOptions = [
         { label: "Price Low to High", value: "price_asc" },
@@ -81,7 +65,7 @@ const AllRooms = () => {
         };
 
         fetchFilteredRooms();
-    }, [searchParams]);
+    }, [axios, currentCity, currentMaxPrice, currentMinPrice, currentPage, currentSearch, currentSort]);
 
     // Handlers to update URL which will trigger the fetch
     const updateParam = (key, value) => {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { assets, cities } from '../assets/assets'; // Added cities import
 import { useAppContext } from '../context/AppContext';
-import { useAuth, useUser, useClerk } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 

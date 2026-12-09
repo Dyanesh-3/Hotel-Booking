@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Title from '../components/Title'
 import { assets } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'
@@ -10,7 +10,7 @@ const MyBookings = () => {
 
     const [loading, setLoading] = useState(true)
 
-    const fetchUserBookings = async () => {
+    const fetchUserBookings = useCallback(async () => {
         try {
             const token = await getToken()
             if (!token) return
@@ -29,7 +29,7 @@ const MyBookings = () => {
         } finally {
             setLoading(false)
         }
-    }
+    }, [axios, getToken])
 
     const handlePayment = async (bookingId)=>{
         try {
@@ -66,7 +66,7 @@ const MyBookings = () => {
         if (user) {
             fetchUserBookings()
         }
-    }, [user])
+    }, [fetchUserBookings, user])
 
     const [filter, setFilter] = useState('All')
 

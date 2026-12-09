@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { toast } from 'react-hot-toast';
 
@@ -7,7 +7,7 @@ const AdminBookings = () => {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const fetchBookings = async () => {
+    const fetchBookings = useCallback(async () => {
         setLoading(true);
         try {
             const token = await getToken();
@@ -24,11 +24,11 @@ const AdminBookings = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [axios, getToken]);
 
     useEffect(() => {
         fetchBookings();
-    }, []);
+    }, [fetchBookings]);
 
     if (loading && bookings.length === 0) return (
         <div className="flex justify-center py-20">

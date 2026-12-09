@@ -8,11 +8,13 @@ const Loader = () => {
 
     useEffect(()=>{
         if(nextUrl){
-            setTimeout(()=>{
+            const timeoutId = setTimeout(()=>{
                 navigate(`/${nextUrl}`)
-        },8000)
+            },8000)
+
+            return () => clearTimeout(timeoutId)
     }
-},[nextUrl])
+},[navigate, nextUrl])
 
 return (
     <div className='flex justify-center items-center h-screen'>

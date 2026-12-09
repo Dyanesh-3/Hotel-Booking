@@ -57,7 +57,7 @@ const Hero = () => {
             setAvailableDestinations(fallbackCities);
           }
         }
-      } catch (err) {
+      } catch {
         if (isMounted) {
           setAvailableDestinations(fallbackCities);
         }
@@ -234,7 +234,7 @@ const Hero = () => {
           { headers: { Authorization: `Bearer ${token}` } }
         );
       }
-    } catch (err) {
+    } catch {
       // Non-blocking
     }
 

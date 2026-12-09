@@ -1,134 +1,148 @@
 # Hotel Booking Platform
 
-A full-stack, production-ready hotel booking platform featuring a beautiful UI, role-based access control, and complete management dashboards for Customers, Hotel Owners, and Administrators.
+A full-stack hotel booking platform with separate customer, hotel-owner, and administrator workflows.
 
-## 🌟 Features
+## Highlights
 
-### For Customers:
-- **Search & Filter**: Browse hotels across different cities with date-specific availability checking.
-- **Room Booking**: Secure and intuitive room booking flow.
-- **My Bookings**: View past and upcoming reservations with their payment status.
+- Search hotels by city and availability
+- Secure room booking with server-side date and overlap validation
+- Hotel-owner registration, room management, and revenue dashboard
+- Administrator moderation, user management, platform analytics, and audit history
+- Role-based API authorization
+- Stripe payment integration
+- Clerk authentication and webhooks
+- Cloudinary image uploads
+- Email notifications through SMTP
+- Docker Compose support for local development
 
-### For Hotel Owners:
-- **Hotel Registration**: Apply to list your hotel on the platform (requires Admin approval).
-- **Room Management**: Create and toggle availability for different room types.
-- **Dashboard**: Track bookings and revenue via a dedicated owner interface.
-- **Resubmission**: Fix and resubmit rejected hotel applications.
+## Architecture
 
-### For Administrators:
-- **Hotel Moderation**: Approve, reject, suspend, or reactivate hotels to maintain platform quality.
-- **User Management**: View and suspend malicious users.
-- **Global Dashboard**: Track total revenue, bookings, and platform growth.
-- **Action History**: Maintain an audit log of all moderation actions.
+```text
+React + Vite + Tailwind CSS
+            |
+       Express API
+            |
+ MongoDB + Clerk + Stripe
+            |
+ Cloudinary + SMTP email
+```
 
-## 🛠 Tech Stack
+The `client` application contains the user-facing booking and dashboard flows. The `server` application owns authorization, validation, persistence, integrations, and administrative operations.
 
-- **Frontend**: React, Vite, Tailwind CSS, React Router
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB (Mongoose)
-- **Authentication**: Clerk (Strict Sign In / Sign Up separation)
-- **Image Storage**: Cloudinary
-- **Email Notifications**: Nodemailer (Brevo SMTP)
-- **Payments**: Stripe
+## Technology
 
-## 🚀 Architecture & Security
+- Frontend: React, Vite, Tailwind CSS, React Router
+- Backend: Node.js, Express.js
+- Database: MongoDB with Mongoose
+- Authentication: Clerk
+- Payments: Stripe
+- Media: Cloudinary
+- Email: Nodemailer and SMTP
+- Operations: Docker Compose, Vercel configuration, GitHub Actions
 
-- **Role-Based Access Control (RBAC)**: Backend APIs are protected with `requireRole` middleware.
-- **Owner Authorization**: Owners can strictly only modify their own hotels and rooms.
-- **Booking Validation**: Backend enforces strict date validation, past-date rejection, and prevents double-booking overlaps. Price is calculated securely server-side.
-- **Data Integrity**: Hotels must be explicitly `approved` and `isActive` to appear publicly.
-- **Environment Security**: CORS is restricted, and secrets are strictly separated between client and server.
+## Security and data integrity
 
-## ⚙️ Setup Instructions
+- Protected routes enforce user roles on the server.
+- Owners can update only hotels and rooms they own.
+- Booking dates are validated on the server, including past-date and overlap checks.
+- Booking prices are calculated server-side.
+- Only approved and active hotels are publicly listed.
+- Secrets are loaded from environment variables and excluded from version control.
+- CORS and security headers are configured by the API.
 
-### 1. Clone the repository
+## Local setup
+
+### Prerequisites
+
+- Node.js 22 or later
+- MongoDB
+- Clerk application
+- Stripe account
+- Cloudinary account
+- SMTP credentials
+
+### 1. Clone and install
+
 ```bash
-git clone <your-repo-url>
-cd hotel-booking
+git clone https://github.com/Dyanesh-3/Hotel-Booking.git
+cd Hotel-Booking
+cd client && npm ci
+cd ../server && npm ci
 ```
 
-### 2. Configure Environment Variables
-Create a `.env` file in both `client` and `server` directories. Use `.env.example` as a template.
+### 2. Configure environment variables
 
-**Server (.env):**
-```env
-MONGODB_URI=your_mongo_uri
-CLERK_SECRET_KEY=your_clerk_secret
-CLERK_WEBHOOK_SECRET=your_clerk_webhook_secret
-CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-SENDER_EMAIL=your_email
-SMTP_USER=your_smtp_user
-SMTP_PASS=your_smtp_pass
-STRIPE_SECRET_KEY=your_stripe_secret
-FRONTEND_URL=http://localhost:5173
-```
+Copy the example files and fill in the values locally:
 
-**Client (.env):**
-```env
-VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-VITE_BACKEND_URL=http://localhost:3000
-VITE_CURRENCY=$
-```
-
-### 3. Install Dependencies
 ```bash
-# In the client directory
-npm install
-
-# In the server directory
-npm install
+cp client/.env.example client/.env
+cp server/.env.example server/.env
 ```
 
-### 4. Run the Application
-```bash
-# Start backend (from /server)
-npm run server
+Never commit real credentials. The required variable names are documented in `client/.env.example` and `server/.env.example`.
 
-# Start frontend (from /client)
+### 3. Start the applications
+
+In separate terminals:
+
+```bash
+cd server
 npm run dev
 ```
 
-## 🐳 Run with Docker
+```bash
+cd client
+npm run dev
+```
 
-Run both the frontend and backend locally in containers without affecting your Vercel deployment.
+The default development URLs are `http://localhost:3000` for the API and `http://localhost:5173` for the client.
 
-### Prerequisites
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+## Docker
 
-### 1. Set Up Environment Files
-1. Ensure `server/.env` exists with your backend environment variables (copy from `server/.env.example` if needed).
-2. Copy the root `.env.example` to `.env` in the project root and set your Clerk publishable key:
-   ```bash
-   cp .env.example .env
-   ```
-   *(On Windows PowerShell: `Copy-Item .env.example .env`)*
+After configuring the environment files:
 
-### 2. Build and Start Containers
 ```bash
 docker compose up --build
 ```
-*(Or add `-d` to run in the background: `docker compose up --build -d`.)*
 
-- **Frontend:** http://localhost:5173
-- **Backend:** http://localhost:3000 (health check: http://localhost:3000/api/health)
+Stop the services with:
 
-> **Note:** Vite embeds `VITE_*` environment variables into the static JavaScript bundle at build time. If you change `VITE_CLERK_PUBLISHABLE_KEY` in `.env` or any build args in `docker-compose.yml`, rebuild the client image for the changes to take effect:
-> ```bash
-> docker compose up --build client
-> ```
-
-### 3. Stop Containers
 ```bash
 docker compose down
 ```
 
-## 📖 API Documentation (Highlights)
+## Quality checks
 
-- `GET /api/room` - Publicly available rooms for approved hotels.
-- `POST /api/bookings/check-availability` - Validates dates and checks overlap.
-- `POST /api/bookings/create` - Protected user route to create a booking.
-- `GET /api/admin/hotels` - Protected admin route to list all hotels regardless of status.
-- `PUT /api/admin/hotels/:id/approve` - Protected admin route to approve a hotel.
-- `POST /api/hotels` - Protected owner route to register a new hotel.
+Run the client checks:
+
+```bash
+cd client
+npm run lint
+npm run build
+```
+
+Run the server syntax check:
+
+```bash
+cd server
+npm test
+```
+
+These checks also run automatically for pushes and pull requests through `.github/workflows/ci.yml`.
+
+## API examples
+
+- `GET /api/room` — list publicly available rooms
+- `POST /api/bookings/check-availability` — validate dates and room availability
+- `POST /api/bookings/create` — create a protected booking
+- `GET /api/admin/hotels` — list hotels for administrators
+- `PUT /api/admin/hotels/:id/approve` — approve a hotel as an administrator
+- `POST /api/hotels` — submit a hotel as an owner
+
+## Repository structure
+
+```text
+client/   React application and dashboards
+server/   Express API, models, controllers, integrations, and middleware
+.github/  Continuous integration workflows
+```

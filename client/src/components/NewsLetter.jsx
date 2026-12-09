@@ -31,7 +31,7 @@ const Newsletter = () => {
                 setErrorMsg(data.message || 'Something went wrong. Please try again.');
                 toast.error(data.message || 'Subscription failed.');
             }
-        } catch (err) {
+        } catch {
             setStatus('error');
             setErrorMsg('Network error. Please try again.');
             toast.error('Network error. Please try again.');

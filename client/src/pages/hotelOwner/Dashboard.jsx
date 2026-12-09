@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Title from '../../components/Title'
-import { assets } from '../../assets/assets'
 import { useAppContext } from '../../context/AppContext'
 import { toast } from 'react-hot-toast'
 
@@ -12,7 +11,7 @@ const Dashboard = () => {
         totalRevenue: 0
     })
 
-    const fetchDashboardData = async ()=>{
+    const fetchDashboardData = useCallback(async ()=>{
         try {
             const token = await getToken()
             if (!token) return
@@ -30,13 +29,13 @@ const Dashboard = () => {
         } catch (error) {
             toast.error(error.message);
         }
-    }
+    }, [axios, getToken]);
 
     useEffect(()=>{
         if(user) {
             fetchDashboardData()
         }
-    }, [user]);
+    }, [fetchDashboardData, user]);
     return (
         <div>
             <Title align='left' font='outfit' title='Dashboard' subTitle='Monitor your room listings, track bookings ans analyze revenue-all in one place. Stay updated with real-time insights to ensure smooth operations.' />

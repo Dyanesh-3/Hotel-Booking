@@ -11,7 +11,7 @@ const FeaturedDestination = () => {
     if (fetchRooms) {
       fetchRooms();
     }
-  }, []);
+  }, [fetchRooms]);
 
   // Filter and deduplicate to show distinct featured hotels that have images
   const featuredRooms = useMemo(() => {
@@ -35,7 +35,7 @@ const FeaturedDestination = () => {
     // 1. Prefer a room with valid Cloudinary images
     // 2. If multiple rooms have images (or neither has), pick the newest
     const distinctHotels = [];
-    for (const [hotelId, hotelRooms] of roomsByHotel.entries()) {
+    for (const [, hotelRooms] of roomsByHotel.entries()) {
       const sortedRooms = [...hotelRooms].sort((a, b) => {
         const aHasImg = a.images && a.images.length > 0 && a.images[0] ? 1 : 0;
         const bHasImg = b.images && b.images.length > 0 && b.images[0] ? 1 : 0;
