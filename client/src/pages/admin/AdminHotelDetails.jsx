@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
-import { toast } from 'react-hot-toast';
 
 const AdminHotelDetails = () => {
     const { id } = useParams();

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { assets } from '../assets/assets';
 import { Link, useLocation } from 'react-router-dom';
-import { useClerk, UserButton } from '@clerk/clerk-react';
+import { UserButton } from '@clerk/clerk-react';
 import { useAppContext } from "../context/AppContext";
 const BookIcon = () => (
     <svg
@@ -24,8 +24,6 @@ const BookIcon = () => (
 );
 
 const Navbar = () => {
-
-    const { openSignIn } = useClerk();
 
     const navLinks = [
         { name: 'Home', path: '/' },

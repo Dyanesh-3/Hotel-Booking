@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import HotelCard from '../HotelCard'
 import Title from '../Title'
 import { useAppContext } from '../../context/AppContext'
@@ -12,9 +12,9 @@ const RecommendedHotels = () => {
     if (fetchRooms) {
       fetchRooms();
     }
-  }, []);
+  }, [fetchRooms]);
 
-  const filterHotels = () => {
+  const filterHotels = useCallback(() => {
     if (!rooms || rooms.length === 0) {
       setRecommended([]);
       return;
@@ -43,7 +43,7 @@ const RecommendedHotels = () => {
 
     // Select best representative room per hotel
     const distinctHotels = [];
-    for (const [hotelId, hotelRooms] of roomsByHotel.entries()) {
+    for (const [, hotelRooms] of roomsByHotel.entries()) {
       const sortedRooms = [...hotelRooms].sort((a, b) => {
         const aHasImg = a.images && a.images.length > 0 && a.images[0] ? 1 : 0;
         const bHasImg = b.images && b.images.length > 0 && b.images[0] ? 1 : 0;
@@ -66,11 +66,11 @@ const RecommendedHotels = () => {
     });
 
     setRecommended(distinctHotels.slice(0, 4));
-  }
+  }, [rooms, searchedCities]);
 
   useEffect(() => {
     filterHotels();
-  }, [rooms, searchedCities]);
+  }, [filterHotels]);
 
   return recommended.length > 0 && (
     <div className='flex flex-col items-center px-6 md:px-16 lg:px-24 py-20'>

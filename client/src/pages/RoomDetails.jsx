@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { assets, facilityIcons, roomCommonData } from '../assets/assets' // Fixed import path
-import StarRating from '../components/StarRating'
 import { useAppContext } from '../context/AppContext'
 import toast from 'react-hot-toast'
 
@@ -27,7 +26,7 @@ const getNextLocalDate = (baseDateStr) => {
 
 const RoomDetails = () => {
     const { id } = useParams()
-    const { rooms, getToken, axios, navigate, user }  = useAppContext()
+    const { rooms, getToken, axios, navigate, user, currency }  = useAppContext()
     const [room, setRoom] = useState(null)
     const [mainImage, setMainImage] = useState(null)
     const [checkInDate, setCheckInDate] = useState(null);
@@ -116,7 +115,7 @@ const RoomDetails = () => {
         const room = rooms.find(room => room._id === id)
         room && setRoom(room)
         room && setMainImage(room.images?.[0] || 'https://placehold.co/600x400?text=No+Image')
-    }, [rooms])
+    }, [id, rooms])
 
         if (!rooms || rooms.length === 0) {
         return (

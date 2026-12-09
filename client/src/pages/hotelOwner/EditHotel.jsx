@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Title from '../../components/Title'
 import { useAppContext } from '../../context/AppContext'
 import { toast } from 'react-hot-toast'
@@ -17,13 +17,7 @@ const EditHotel = () => {
         city: ''
     })
 
-    useEffect(() => {
-        if (user) {
-            fetchHotelDetails()
-        }
-    }, [user])
-
-    const fetchHotelDetails = async () => {
+    const fetchHotelDetails = useCallback(async () => {
         try {
             const token = await getToken()
             const { data } = await axios.get('/api/hotels/my-hotel', {
@@ -45,7 +39,13 @@ const EditHotel = () => {
         } finally {
             setLoading(false)
         }
-    }
+    }, [axios, getToken])
+
+    useEffect(() => {
+        if (user) {
+            fetchHotelDetails()
+        }
+    }, [fetchHotelDetails, user])
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value })

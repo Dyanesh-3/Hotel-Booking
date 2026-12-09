@@ -1,5 +1,5 @@
 import axios from "axios";
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser, useAuth } from "@clerk/clerk-react";
 import { toast } from "react-hot-toast";
@@ -24,7 +24,7 @@ export const AppProvider = ({ children }) => {
 
     const [userDataFetched, setUserDataFetched] = useState(false);
 
-    const fetchRooms = async () => {
+    const fetchRooms = useCallback(async () => {
         try {
             const { data } = await axios.get("/api/room");
 
@@ -36,9 +36,9 @@ export const AppProvider = ({ children }) => {
         } catch (error) {
             toast.error(error.message);
         }
-    }
+    }, []);
 
-    const fetchUser = async () => {
+    const fetchUser = useCallback(async () => {
         try {
             const token = await getToken();
             if (!token) {
@@ -67,7 +67,7 @@ export const AppProvider = ({ children }) => {
             console.error(error.message);
             setUserDataFetched(true);
         }
-    };
+    }, [getToken]);
 
     useEffect(() => {
         if (user) {
@@ -81,7 +81,7 @@ export const AppProvider = ({ children }) => {
             setUserDataFetched(true);
         }
         fetchRooms();
-    }, [user, isLoaded]);
+    }, [fetchRooms, fetchUser, isLoaded, user]);
 
     const value = {
         currency,

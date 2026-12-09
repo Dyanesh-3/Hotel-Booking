@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAppContext } from '../../context/AppContext';
 import { toast } from 'react-hot-toast';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -13,7 +13,7 @@ const AdminHotels = () => {
     const statusFilter = searchParams.get('filter') || 'all';
     const [actionLoading, setActionLoading] = useState(false);
 
-    const fetchHotels = async () => {
+    const fetchHotels = useCallback(async () => {
         setLoading(true);
         try {
             const token = await getToken();
@@ -34,11 +34,11 @@ const AdminHotels = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [axios, getToken, searchQuery, statusFilter]);
 
     useEffect(() => {
         fetchHotels();
-    }, [searchQuery, statusFilter]);
+    }, [fetchHotels]);
 
     const handleAction = async (id, action) => {
         try {
